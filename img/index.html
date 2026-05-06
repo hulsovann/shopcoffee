@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> SOVANN143 • Coffee Shop</title>
+    <style>
+        :root {
+            --primary: #3c2f2f;
+            --accent: #d4a373;
+            --dark: #2b2118;
+            --light: #f8f4ed;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: #f5f0e8;
+            color: #3c2f2f;
+        }
+        
+        header {
+            background: var(--dark);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            font-size: 2.3rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+        
+        .cart-icon {
+            position: relative;
+            font-size: 1.7rem;
+            cursor: pointer;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #e74c3c;
+            color: white;
+            font-size: 0.75rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .hero {
+            height: 80vh;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('img/coffee0.jpg') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom:2.5rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.8rem;
+            margin: 3rem 0 2.5rem;
+            color: var(--primary);
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .search-bar {
+            padding: 14px 24px;
+            width: 320px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .price-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .filter-btn {
+            padding: 10px 22px;
+            border: 2px solid var(--primary);
+            background: white;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2.2rem;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+            transition: all 0.4s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+        }
+        
+        .product-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 1.6rem;
+            text-align: center;
+        }
+        
+        .product-category {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .product-name {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 0.8rem;
+        }
+        
+        .price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+        }
+        
+        .add-to-cart {
+            width: 100%;
+            padding: 14px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: #5c4638;
+        }
+        
+        /* Cart Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            width: 95%;
+            max-width: 520px;
+            border-radius: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 1.8rem 2rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-item {
+            display: flex;
+            gap: 16px;
+            padding: 1.4rem 2rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .cart-item img {
+            width: 85px;
+            height: 85px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        
+        .quantity-controls button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .checkout-btn {
+            width: 90%;
+            margin: 1.5rem auto;
+            display: block;
+            padding: 18px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: #ddd;
+            text-align: center;
+            padding: 3rem 1rem;
+            margin-top: 5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .products-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">BREW HAVEN</div>
+            <div class="nav-links">
+                <a href="#">Home</a>
+                <a href="#menu">Menu</a>
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+                <div class="cart-icon" id="cart-btn">🛒 <span class="cart-count" id="cart-count">0</span></div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div>
+            <h1>Good Coffee,<br>Good Vibes</h1>
+            <p style="font-size:1.4rem; margin-top:10px;">Phnom Penh's Favorite Coffee Experience</p>
+        </div>
+    </section>
+
+    <section class="container" id="menu">
+        <h2 class="section-title">Our Menu</h2>
+        
+        <div class="filters">
+            <input type="text" id="search-input" class="search-bar" placeholder="Search coffees...">
+            
+            <div class="price-range">
+                <span>$</span>
+                <input type="number" id="min-price" placeholder="Min" style="width:80px;">
+                <span>—</span>
+                <input type="number" id="max-price" placeholder="Max" style="width:80px;">
+            </div>
+            
+            <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="hot">Hot</button>
+                <button class="filter-btn" data-category="cold">Cold</button>
+                <button class="filter-btn" data-category="specialty">Specialty</button>
+        
+            </div>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Cart (<span id="modal-cart-count">0</span>)</h2>
+                <button onclick="closeCart()" style="font-size:28px; background:none; border:none; cursor:pointer;">×</button>
+            </div>
+            
+            <div id="cart-items"></div>
+            
+            <div style="padding:1.8rem 2rem; font-size:1.6rem; font-weight:700; border-top:2px solid #f0f0f0;">
+                Total: $<span id="cart-total">0.00</span>
+            </div>
+            
+            <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Brew Haven • Phnom Penh, Cambodia</p>
+    </footer>
+
+    <script>
+        // (Same JavaScript as previous version - products with real images)
+        let products = [
+            { id: 1, name: "Espresso ", category: "hot", price: 4.5, img: "img/coffee1.jpg" },
+            { id: 2, name: "Cappuccino", category: "hot", price: 5.2, img: "img/coffee2.jpg" },
+            { id: 3, name: "Flat White", category: "hot", price: 4.8, img: "img/coffee3.jpg" },
+            { id: 4, name: "Mocha", category: "hot", price: 5.8, img: "img/coffee4.jpg" },
+            { id: 5, name: "Iced Caramel Latte", category: "cold", price: 6.0, img: "img/coffee5.jpg" },
+            { id: 6, name: "Cold Brew", category: "cold", price: 5.2, img: "img/coffee6.jpg" },
+            { id: 7, name: "Iced Caramel Macchiato", category: "cold", price: 4.3, img: "img/coffee7.jpg" },
+            { id: 8, name: "Matcha Latte", category: "cold", price: 6.5, img: "img/coffee8.jpg" },
+            { id: 9, name: "Butter Croissant", category: "specialty", price: 4.25, img: "img/specialty9.jpg" },
+            { id: 10, name: "Chocolate Chip Cookie", category: "specialty", price: 3.5, img: "img/specialty10.jpg" },
+            { id: 11, name: "Matcha Cheesecake", category: "specialty", price: 6.5, img: "img/specialty11.jpg" },
+            { id: 12, name: "Butter Croissant", category: "specialty", price: 3.75, img: "img/specialty12.jpg" },
+
+        ];
+
+        let cart = [];
+
+        function renderProducts(filtered) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.img}" alt="${product.name}" class="product-img" onerror="this.src='https://source.unsplash.com/600x400/?coffee'">
+                    <div class="product-info">
+                        <div class="product-category">${product.category}</div>
+                        <div class="product-name">${product.name}</div>
+                        <div class="price">$${product.price.toFixed(2)}</div>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ... [Rest of the JavaScript is the same as previous version - addToCart, filter, cart functions]
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.quantity += 1;
+            else cart.push({...product, quantity: 1});
+            updateCartCount();
+            showToast(`${product.name} added to cart`);
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').textContent = count;
+        }
+
+        function filterProducts() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const category = document.querySelector('.filter-btn.active').dataset.category;
+            const min = parseFloat(document.getElementById('min-price').value) || 0;
+            const max = parseFloat(document.getElementById('max-price').value) || 999;
+
+            let filtered = products.filter(p => 
+                (category === 'all' || p.category === category) &&
+                p.name.toLowerCase().includes(search) &&
+                p.price >= min && p.price <= max
+            );
+            renderProducts(filtered);
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = `<p style="text-align:center;padding:60px 20px;color:#999;">Your cart is empty</p>`;
+                document.getElementById('cart-total').textContent = '0.00';
+                return;
+            }
+
+            cart.forEach((item, i) => {
+                total += item.price * item.quantity;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <img src="${item.img}" onerror="this.src='https://source.unsplash.com/600x400/?coffee'">
+                    <div style="flex:1">
+                        <h4>${item.name}</h4>
+                        <p>$${item.price.toFixed(2)} × ${item.quantity}</p>
+                        <div class="quantity-controls" style="margin-top:8px;">
+                            <button onclick="changeQuantity(${i}, -1)">–</button>
+                            <span style="margin:0 12px;font-weight:600;">${item.quantity}</span>
+                            <button onclick="changeQuantity(${i}, 1)">+</button>
+                        </div>
+                    </div>
+                    <div style="text-align:right">
+                        <strong>$${(item.price*item.quantity).toFixed(2)}</strong><br><br>
+                        <button onclick="removeFromCart(${i})" style="color:#e74c3c;background:none;border:none;font-size:1.6rem;cursor:pointer;">×</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            document.getElementById('cart-total').textContent = total.toFixed(2);
+            document.getElementById('modal-cart-count').textContent = cart.reduce((a,b)=>a+b.quantity,0);
+        }
+
+        function changeQuantity(i, change) {
+            cart[i].quantity += change;
+            if (cart[i].quantity < 1) cart[i].quantity = 1;
+            renderCart();
+            updateCartCount();
+        }
+
+        function removeFromCart(i) {
+            cart.splice(i, 1);
+            renderCart();
+            updateCartCount();
+        }
+
+        function openCart() {
+            renderCart();
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function closeCart() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        function checkout() {
+            if(cart.length === 0) return;
+            alert("🎉 Thank you for shopping at Brew Haven!");
+            cart = [];
+            updateCartCount();
+            closeCart();
+        }
+
+        function showToast(text) {
+            const t = document.createElement('div');
+            t.style.cssText = `position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#3c2f2f;color:white;padding:16px 32px;border-radius:50px;z-index:3000;`;
+            t.textContent = text;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts(products);
+            
+            document.getElementById('search-input').addEventListener('input', filterProducts);
+            document.getElementById('min-price').addEventListener('input', filterProducts);
+            document.getElementById('max-price').addEventListener('input', filterProducts);
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    filterProducts();
+                });
+            });
+
+            document.getElementById('cart-btn').addEventListener('click', openCart);
+        });
+    </script>
+</body>
+</html>
